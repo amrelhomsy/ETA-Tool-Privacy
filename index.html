@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سياسة الخصوصية — ETA Embedded PDF &amp; Export Tool</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; line-height: 1.75; color: #1f2937; background: #f8fafc; margin: 0; padding: 24px 16px; }
+    main { max-width: 820px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 28px 32px; }
+    h1 { font-size: 1.65rem; margin: 0 0 6px; color: #0f172a; }
+    h2 { font-size: 1.15rem; margin: 24px 0 8px; color: #0b4a6f; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; }
+    p, li { font-size: 0.96rem; }
+    .meta { color: #64748b; font-size: 0.9rem; margin-bottom: 18px; }
+    .box { background: #f1f5f9; border-right: 4px solid #0b4a6f; padding: 12px 16px; border-radius: 6px; margin: 14px 0; }
+    .en { direction: ltr; text-align: left; margin-top: 32px; padding-top: 20px; border-top: 2px dashed #cbd5e1; }
+    .en .box { border-right: none; border-left: 4px solid #0b4a6f; }
+    code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>سياسة الخصوصية — ETA Embedded PDF &amp; Export Tool</h1>
+    <div class="meta">آخر تحديث: 30 ديسمبر 2026 &nbsp;|&nbsp; المطوّر: Eng\ Amr Muhammad Farahat ElHomsy</div>
+
+    <div class="box">
+      <strong>إخلاء مسؤولية:</strong> هذه إضافة إنتاجية مستقلة لمساعدة مستخدمي بوابة الفاتورة الإلكترونية المصرية (<code>invoicing.eta.gov.eg</code>)، وليست تابعة أو معتمدة أو مُدارة من قِبل مصلحة الضرائب المصرية.
+    </div>
+
+    <h2>1. البيانات التي تتعامل معها الإضافة وكيفية استخدامها</h2>
+    <ul>
+      <li><strong>محتوى البوابة والفواتير (معالجة محلية فقط):</strong> تقرأ الإضافة بيانات الفواتير والإيصالات والأصناف وروابط المشاركة العامة من داخل حساب المستخدم النشط على <code>api-portal.invoicing.eta.gov.eg</code> لغرض التصفية والتصدير (Excel/CSV/JSON/XML/ZIP) ودمج ملفات PDF محلياً داخل المتصفح عبر محرك <code>qpdf</code> (WebAssembly) و<code>JSZip</code>. لا تُرفع الفواتير أو ملفات PDF إلى خادم المطوّر أو أي طرف ثالث.</li>
+      <li><strong>معلومات المصادقة:</strong> ترصد الإضافة ترويسة <code>Authorization: Bearer</code> بشكل سلبي للقراءة فقط عبر <code>webRequest</code> وتحفظها في ذاكرة الجلسة المؤقتة (<code>chrome.storage.session</code>) وتُمسح تلقائياً عند إغلاق المتصفح، وذلك لتحديد الرقم الضريبي النشط (RIN) وجلب فواتير المستخدم من البوابة الرسمية فقط. لا يتم إرسال رمز جلسة البوابة إلى خادم المطوّر أبداً.</li>
+      <li><strong>نشاط الشبكة داخل البوابة:</strong> ترصد الإضافة روابط قوائم الفواتير الأخيرة والبحث داخل <code>api-portal.invoicing.eta.gov.eg</code> فقط لقراءة الفلاتر المختارة وتسهيل التصدير، ولا تتتبع سجل تصفح المستخدم خارج البوابة.</li>
+      <li><strong>بيانات الاشتراك والتفعيل:</strong> عند تقديم طلب اشتراك أو إضافة شركات أو تجديد، تُرسَل البيانات التي يدخلها المستخدم طوعاً عبر اتصال HTTPS إلى خادم إدارة التراخيص التابع للمطوّر على Google Apps Script، وتشمل: الاسم، البريد الإلكتروني، رقم واتساب، رقم المحفظة المحوَّل منها ومرجع التحويل والمبلغ، الرقم الضريبي وأسماء الممولين وإيميل البوابة، مفتاح التفعيل، ومعرّف جهاز عشوائي (<code>deviceId</code>) لتطبيق حد الأجهزة.</li>
+    </ul>
+
+    <h2>2. التخزين المحلي داخل المتصفح</h2>
+    <p>تستخدم الإضافة <code>chrome.storage.local</code> لحفظ تفضيلات الواجهة، ومكان زر التشغيل، ومفاتيح التفعيل المرتبطة بالأرقام الضريبية، ومعرّف الجهاز العشوائي، وذاكرة تخزين مؤقت لحالة الترخيص. كما تستخدم <code>chrome.storage.session</code> فقط للجلسة النشطة.</p>
+
+    <h2>3. الصلاحيات المستخدمة</h2>
+    <ul>
+      <li><code>activeTab</code>: للتفاعل مع تبويب البوابة النشط عند النقر على أيقونة الإضافة.</li>
+      <li><code>storage</code>: لحفظ التفضيلات ومعلومات الترخيص محلياً.</li>
+      <li><code>webRequest</code>: قراءة سلبية فقط لطلبات البوابة داخل <code>api-portal.invoicing.eta.gov.eg</code> دون تعديل أو حجب أي طلب.</li>
+      <li><code>offscreen</code>: لتشغيل محرك <code>qpdf</code> المدمج محلياً لدمج ملفات PDF خارج دورة حياة Service Worker.</li>
+    </ul>
+
+    <h2>4. مشاركة البيانات والالتزام بالاستخدام المحدود</h2>
+    <ul>
+      <li>لا نبيع بيانات المستخدمين أو نؤجّرها أو نشاركها مع أطراف ثالثة لأغراض تسويقية أو إعلانية.</li>
+      <li>لا نستخدم بيانات المستخدمين إلا لتحقيق الوظيفة الأساسية الموضحة في هذه السياسة.</li>
+      <li>لا نستخدم بيانات المستخدمين لتقييم الأهلية الائتمانية أو لأغراض الإقراض.</li>
+      <li>تُحفظ بيانات التراخيص والاشتراكات فقط طالما كان الحساب نشطاً أو عند الحاجة للدعم والمراجعة.</li>
+    </ul>
+
+    <h2>5. حقوقك والتواصل معنا</h2>
+    <p>يمكنك إزالة الإضافة في أي وقت لمسح بياناتها المخزنة محلياً في المتصفح. ولطلب الاطلاع على بيانات اشتراكك أو تعديلها أو حذفها، تواصل معنا عبر:</p>
+    <ul>
+      <li><strong>البريد الإلكتروني:</strong> <a href="mailto:amr.elhomsy@gmail.com">amr.elhomsy@gmail.com</a></li>
+      <li><strong>واتساب الدعم:</strong> <span dir="ltr">+201016696677</span></li>
+    </ul>
+
+    <section class="en" lang="en">
+      <h1>Privacy Policy — ETA Embedded PDF &amp; Export Tool</h1>
+      <div class="meta">Last updated: December 30, 2026 &nbsp;|&nbsp; Developer: Eng\ Amr Muhammad Farahat ElHomsy</div>
+
+      <div class="box">
+        <strong>Disclaimer:</strong> This is an independent productivity extension for users of the Egyptian Tax Authority e-invoicing portal (<code>invoicing.eta.gov.eg</code>). It is not affiliated with, endorsed by, or operated by the Egyptian Tax Authority.
+      </div>
+
+      <h2>1. Data Handling &amp; Processing</h2>
+      <ul>
+        <li><strong>Local Invoice Processing:</strong> Invoice data, line items, and public share URLs read from <code>api-portal.invoicing.eta.gov.eg</code> are processed exclusively on the user's device to filter, export (Excel/CSV/JSON/XML/ZIP), and merge PDFs locally using the bundled <code>qpdf</code> WebAssembly module and <code>JSZip</code>. Invoice contents and PDF files are never uploaded to the developer's servers or third parties.</li>
+        <li><strong>Authentication Information:</strong> The extension passively reads the portal's <code>Authorization: Bearer</code> header via <code>webRequest</code> in memory/session storage (<code>chrome.storage.session</code>, cleared when the browser closes) solely to identify the active taxpayer RIN and fetch the user's own documents from the official ETA API. Portal tokens are never sent to the developer's backend.</li>
+        <li><strong>User Activity (Scoped Network Observation):</strong> The extension only observes recent/search document list requests on <code>api-portal.invoicing.eta.gov.eg</code> to preserve active portal filters for export. It does not track browsing history outside the ETA portal.</li>
+        <li><strong>Licensing &amp; Subscription Data:</strong> Only when a user submits an activation, add-companies, or renewal request, the user-provided details (name, email, WhatsApp number, transfer wallet number, optional transfer reference, amount, taxpayer RIN(s), taxpayer name(s), portal email(s), license key, and a randomly generated <code>deviceId</code>) are transmitted over HTTPS (JSON only) to the developer's Google Apps Script backend for license validation and activation.</li>
+      </ul>
+
+      <h2>2. Local Storage &amp; Permissions</h2>
+      <p><code>chrome.storage.local</code> stores UI preferences, launcher position, per-RIN license keys, the random <code>deviceId</code>, and a temporary license status cache. <code>webRequest</code> is read-only and scoped solely to <code>api-portal.invoicing.eta.gov.eg</code>. <code>offscreen</code> runs the local <code>qpdf</code> WASM engine for offline PDF merging.</p>
+
+      <h2>3. Chrome Web Store Limited Use Compliance</h2>
+      <ul>
+        <li>We do not sell or transfer user data to third parties outside approved use cases.</li>
+        <li>We do not use or transfer user data for purposes unrelated to the extension's single purpose.</li>
+        <li>We do not use or transfer user data to determine creditworthiness or for lending purposes.</li>
+      </ul>
+
+      <h2>4. Retention &amp; Contact</h2>
+      <p>Uninstalling the extension removes all locally stored data. To request access to, correction of, or deletion of your subscription record, contact us at:</p>
+      <ul>
+        <li><strong>Email:</strong> <a href="mailto:amr.elhomsy@gmail.com">amr.elhomsy@gmail.com</a></li>
+        <li><strong>WhatsApp Support:</strong> <span dir="ltr">+201016696677</span></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
